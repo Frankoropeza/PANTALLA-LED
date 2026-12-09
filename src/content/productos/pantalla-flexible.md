@@ -51,4 +51,9 @@ Desarrollamos soluciones completamente personalizadas: formas irregulares, esfer
 
 ---
 
+### Antes de cotizar
+
+- [Paso de pixel: cómo elegir entre P2, P4 y P10](/blog/paso-de-pixel-pantalla-led/): en una curva, la distancia mínima cambia según el punto de vista.
+- [Renta de pantalla LED: qué incluye y qué pedir](/blog/renta-pantalla-led-evento/): si la pieza es para un evento y no para instalación fija.
+
 ¿Tienes un proyecto creativo? [Cuéntanos tu idea](/contacto/) y lo hacemos realidad.

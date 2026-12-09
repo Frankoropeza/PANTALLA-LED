@@ -1,0 +1,347 @@
+---
+/**
+ * blog/[slug].astro — Guía del cluster (Tier 2, L3)
+ * PageHero + prosa markdown + barra lateral con las páginas Tier 1 que soporta,
+ * acordeón de preguntas y CTA final.
+ * Schemas: BreadcrumbList + Article + FAQPage.
+ */
+
+import { getCollection, render } from 'astro:content'
+
+import Base from '../../layouts/Base.astro'
+import PageHero from '../../components/sections/PageHero.astro'
+import CTAFinalIndex from '../../components/sections/CTAFinalIndex.astro'
+import IconWhatsApp from '../../components/ui/icons/IconWhatsApp.astro'
+
+import { SITE, waUrl, WA_MESSAGES } from '../../config/site'
+import { url } from '../../utils/url'
+
+export async function getStaticPaths() {
+  const guias = await getCollection('blog')
+  return guias.map((guia) => ({
+    params: { slug: guia.id },
+    props: { guia, todas: guias },
+  }))
+}
+
+const { guia, todas } = Astro.props
+const { Content } = await render(guia)
+const d = guia.data
+
+const canonical = `${SITE.url}/blog/${guia.id}/`
+const sufijo = ' — PantallaLED'
+const title = d.title.length + sufijo.length <= 60 ? `${d.title}${sufijo}` : d.title
+
+const relacionados = d.relacionados
+  .map((id: string) => todas.find((g: typeof guia) => g.id === id))
+  .filter(Boolean)
+
+const fecha = (valor: Date) => valor.toISOString().slice(0, 10)
+const fechaLarga = (valor: Date) =>
+  valor.toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })
+
+// ─── JSON-LD ──────────────────────────────────────────────────────────────────
+const schemaBreadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE.url },
+    { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE.url}/blog/` },
+    { '@type': 'ListItem', position: 3, name: d.title, item: canonical },
+  ],
+}
+
+const schemaArticle = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.description,
+  url: canonical,
+  mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+  datePublished: fecha(d.publishDate),
+  dateModified: fecha(d.updatedDate ?? d.publishDate),
+  inLanguage: 'es-MX',
+  author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+}
+
+const schemaFaq = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: d.faqs.map((f: { q: string; a: string }) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+}
+---
+
+<Base {title} description={d.description} {canonical}>
+
+  <PageHero
+    eyebrow={d.eyebrow}
+    title={d.title}
+    desc={d.resumen}
+    crumbs={[
+      { label: 'Inicio', href: '/' },
+      { label: 'Blog', href: '/blog/' },
+      { label: d.title },
+    ]}
+  />
+
+  <section class="section section--surface" aria-label="Contenido de la guía">
+    <div class="container">
+      <div class="guia-layout">
+
+        <article class="prose-led">
+          <p class="guia-fecha">
+            Publicado el <time datetime={fecha(d.publishDate)}>{fechaLarga(d.publishDate)}</time>
+            {d.updatedDate && (
+              <Fragment> · Actualizado el <time datetime={fecha(d.updatedDate)}>{fechaLarga(d.updatedDate)}</time></Fragment>
+            )}
+          </p>
+
+          <Content />
+
+          <section class="guia-faq" aria-labelledby="guia-faq-heading">
+            <h2 id="guia-faq-heading">Preguntas frecuentes</h2>
+            {d.faqs.map((f: { q: string; a: string }) => (
+              <details class="guia-faq__item">
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </section>
+        </article>
+
+        <aside class="guia-aside" aria-label="Páginas relacionadas y cotización">
+          <div class="guia-card">
+            <h2 class="guia-card__title">Lo que resuelve esta guía</h2>
+            <ul class="guia-card__links">
+              {d.soporta.map((s: { label: string; href: string }) => (
+                <li><a href={url(s.href)}>{s.label}</a></li>
+              ))}
+            </ul>
+            <a
+              href={waUrl(WA_MESSAGES.blog)}
+              class="btn btn--whatsapp guia-card__cta"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <IconWhatsApp size={18} />
+              Resolver mi caso
+            </a>
+          </div>
+
+          {relacionados.length > 0 && (
+            <nav class="guia-card guia-card--rel" aria-label="Otras guías">
+              <h2 class="guia-card__title">Otras guías</h2>
+              <ul class="guia-card__links">
+                {relacionados.map((g: any) => (
+                  <li><a href={url(`/blog/${g.id}/`)}>{g.data.title}</a></li>
+                ))}
+              </ul>
+            </nav>
+          )}
+        </aside>
+
+      </div>
+    </div>
+  </section>
+
+  <CTAFinalIndex />
+
+  <script type="application/ld+json" set:html={JSON.stringify(schemaBreadcrumb)} />
+  <script type="application/ld+json" set:html={JSON.stringify(schemaArticle)} />
+  <script type="application/ld+json" set:html={JSON.stringify(schemaFaq)} />
+
+</Base>
+
+<style>
+  .guia-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: clamp(2.5rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  .guia-fecha {
+    font-size: 0.8125rem;
+    color: var(--c-muted);
+    margin-bottom: 1.75rem;
+  }
+
+  .guia-aside {
+    position: sticky;
+    top: calc(var(--stack-height) + 2rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .guia-card {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-xl);
+    border-top: 3px solid var(--c-primary);
+    padding: 1.75rem 1.5rem;
+  }
+  .guia-card--rel { border-top-color: var(--c-border-2); }
+
+  .guia-card__title {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--c-ink);
+    margin-bottom: 1rem;
+    letter-spacing: -0.01em;
+  }
+
+  .guia-card__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    margin-bottom: 1.5rem;
+  }
+  .guia-card__links a {
+    color: var(--c-ink-2);
+    font-size: 0.875rem;
+    font-weight: var(--weight-medium);
+    line-height: 1.5;
+  }
+  .guia-card__links a:hover { color: var(--c-primary); }
+  .guia-card--rel .guia-card__links { margin-bottom: 0; }
+
+  .guia-card__cta { width: 100%; justify-content: center; }
+
+  .guia-faq { margin-top: 3rem; }
+  .guia-faq h2 {
+    font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+    font-weight: var(--weight-black);
+    color: var(--c-ink);
+    letter-spacing: -0.02em;
+    margin-bottom: 1.25rem;
+  }
+  .guia-faq__item {
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-md);
+    padding: 0.875rem 1.125rem;
+    margin-bottom: 0.625rem;
+    background: var(--c-surface);
+  }
+  .guia-faq__item summary {
+    cursor: pointer;
+    font-weight: var(--weight-semibold);
+    color: var(--c-ink);
+    font-size: 0.9375rem;
+  }
+  .guia-faq__item p {
+    margin-top: 0.75rem;
+    font-size: 0.9062rem;
+    color: var(--c-ink-2);
+    line-height: 1.8;
+  }
+
+  .prose-led {
+    max-width: 72ch;
+    font-size: 0.9375rem;
+    color: var(--c-ink-2);
+    line-height: 1.8;
+  }
+  .prose-led :global(h2) {
+    font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+    font-weight: var(--weight-black);
+    color: var(--c-ink);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin: 2.25rem 0 1rem;
+  }
+  .prose-led :global(h3) {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--c-ink);
+    letter-spacing: -0.015em;
+    margin: 1.75rem 0 0.75rem;
+  }
+  .prose-led :global(p) { margin-bottom: 1rem; }
+  .prose-led :global(strong) { color: var(--c-ink); font-weight: 700; }
+  .prose-led :global(a) { color: var(--c-primary); font-weight: var(--weight-semibold); }
+  .prose-led :global(a:hover) { color: var(--c-primary-soft); }
+
+  .prose-led :global(blockquote) {
+    border-left: 3px solid var(--c-primary);
+    background: var(--c-surface);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    padding: 1rem 1.25rem;
+    margin: 0 0 1.5rem;
+  }
+  .prose-led :global(blockquote p:last-child) { margin-bottom: 0; }
+
+  .prose-led :global(ul),
+  .prose-led :global(ol) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0 0 1.25rem;
+  }
+  .prose-led :global(ul li) { position: relative; padding-left: 1.375rem; }
+  .prose-led :global(ul li)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--c-primary);
+    opacity: 0.7;
+  }
+  .prose-led :global(ol) { counter-reset: guia-ol; }
+  .prose-led :global(ol li) { position: relative; padding-left: 1.75rem; counter-increment: guia-ol; }
+  .prose-led :global(ol li)::before {
+    content: counter(guia-ol) '.';
+    position: absolute;
+    left: 0;
+    color: var(--c-primary);
+    font-weight: var(--weight-semibold);
+  }
+
+  .prose-led :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    margin: 0 0 1.5rem;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .prose-led :global(thead) { background: var(--c-surface-2); }
+  .prose-led :global(th) {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--c-ink);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--c-border-2);
+  }
+  .prose-led :global(td) {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--c-border);
+    vertical-align: top;
+  }
+  .prose-led :global(tbody tr:last-child td) { border-bottom: none; }
+  .prose-led :global(tbody tr:nth-child(even)) { background: rgba(255, 255, 255, 0.02); }
+
+  @media (max-width: 1024px) {
+    .guia-layout { grid-template-columns: 1fr; }
+    .guia-aside { position: static; }
+    .prose-led { max-width: none; }
+  }
+
+  @media (max-width: 760px) {
+    .prose-led :global(table) { display: block; overflow-x: auto; }
+    .prose-led :global(th),
+    .prose-led :global(td) { min-width: 9.5rem; }
+  }
+</style>

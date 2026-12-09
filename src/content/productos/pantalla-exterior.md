@@ -50,4 +50,9 @@ Trabajamos con los mejores fabricantes de módulos LED del mundo y ofrecemos **g
 
 ---
 
+### Antes de cotizar
+
+- [Cuántos nits necesita una pantalla exterior](/blog/nits-brillo-pantalla-led-exterior/): cómo se decide el brillo según la orientación de la fachada.
+- [Instalación: estructura, acometida y permisos](/blog/instalacion-pantalla-led-estructura-permisos/): qué revisa la visita técnica antes de comprar el equipo.
+
 ¿Interesado en este producto? [Solicita tu cotización](/contacto/) sin costo ni compromiso.

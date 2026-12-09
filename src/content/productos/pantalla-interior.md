@@ -51,4 +51,9 @@ Incluye sistema de gestión de contenido (CMS) para programar y transmitir conte
 
 ---
 
+### Antes de cotizar
+
+- [Paso de pixel: cómo elegir entre P2, P4 y P10](/blog/paso-de-pixel-pantalla-led/): la distancia de visión decide la densidad, no el presupuesto.
+- [Mantenimiento y vida útil](/blog/mantenimiento-vida-util-pantalla-led/): qué falla primero y qué refacciones conviene comprar con el equipo.
+
 ¿Interesado en este producto? [Solicita tu cotización](/contacto/) sin costo ni compromiso.

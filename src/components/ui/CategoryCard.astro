@@ -96,8 +96,8 @@ const { categoria: cat } = Astro.props
       ))}
     </div>
 
-    <a href={url(cat.href)} class="ccat__footer" aria-label={`Ver modelos de ${cat.title}`}>
-      <span class="ccat__footer-label">Ver modelos</span>
+    <a href={url(cat.href)} class="ccat__footer" aria-label={`${cat.title}`}>
+      <span class="ccat__footer-label">Modelos y medidas</span>
       <span class="ccat__footer-arrow" aria-hidden="true">
         <IconArrowRight size={14} />
       </span>

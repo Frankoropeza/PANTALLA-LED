@@ -31,7 +31,7 @@ const garantias = [
         </p>
 
         <a href={url('/servicios/')} class="btn btn--primary servicios-cta">
-          Ver todos los servicios
+          Servicios de pantallas LED
         </a>
 
         <div class="servicios-trust">
@@ -53,7 +53,7 @@ const garantias = [
               <h3 class="svc-item__title">{svc.title}</h3>
               <p class="svc-item__desc">{svc.desc}</p>
             </div>
-            <a href={url(`/servicios/#${svc.id}`)} class="svc-item__link" aria-label={`Ver más sobre ${svc.title}`}>
+            <a href={url(`/servicios/#${svc.id}`)} class="svc-item__link" aria-label={`${svc.title}`}>
               <IconArrowRight size={16} />
             </a>
           </article>

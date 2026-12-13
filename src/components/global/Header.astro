@@ -133,7 +133,7 @@ const currentPath = Astro.url.pathname
   <div class="container mega-panel__inner">
     <div class="mega-panel__top">
       <span class="mega-panel__label">Tipos de Pantalla LED</span>
-      <a href={url('/productos/')} class="mega-panel__all">Ver catálogo completo →</a>
+      <a href={url('/productos/')} class="mega-panel__all">Catálogo de pantallas LED →</a>
     </div>
     <ul class="mega-grid" role="list">
       {PRODUCT_CATEGORIES.map((cat) => {
@@ -155,7 +155,7 @@ const currentPath = Astro.url.pathname
                 ))}
                 <li>
                   <a href={url(cat.href)} class="mega-sub__link mega-sub__link--ver-todos">
-                    Ver todos →
+                    {cat.label} →
                   </a>
                 </li>
               </ul>
@@ -172,7 +172,7 @@ const currentPath = Astro.url.pathname
 ══════════════════════════════════════════════════ -->
 <div class="drop-panel" id="drop-servicios" role="region" aria-label="Servicios" aria-hidden="true">
   <div class="drop-panel__inner">
-    <a href={url('/servicios/')} class="drop-panel__header">Ver todos los servicios →</a>
+    <a href={url('/servicios/')} class="drop-panel__header">Servicios de pantallas LED →</a>
     {SERVICES.map((svc) => (
       <a href={url(`/servicios/#${svc.id}`)} class="drop-panel__link">{svc.label}</a>
     ))}
@@ -184,7 +184,7 @@ const currentPath = Astro.url.pathname
 ══════════════════════════════════════════════════ -->
 <div class="drop-panel" id="drop-aplicaciones" role="region" aria-label="Aplicaciones" aria-hidden="true">
   <div class="drop-panel__inner">
-    <a href={url('/aplicaciones/')} class="drop-panel__header">Ver todas las aplicaciones →</a>
+    <a href={url('/aplicaciones/')} class="drop-panel__header">Aplicaciones de pantallas LED →</a>
     {APPLICATIONS.map((app) => (
       <a href={url(app.href)} class="drop-panel__link">{app.label}</a>
     ))}
@@ -207,7 +207,7 @@ const currentPath = Astro.url.pathname
         </svg>
       </button>
       <div class="mob-item__panel">
-        <a href={url('/productos/')} class="mob-item__all">Ver catálogo completo</a>
+        <a href={url('/productos/')} class="mob-item__all">Catálogo de pantallas LED</a>
         {PRODUCT_CATEGORIES.map((cat) => (
           <a href={url(cat.href)} class="mob-item__link">{cat.label}</a>
         ))}
@@ -223,7 +223,7 @@ const currentPath = Astro.url.pathname
         </svg>
       </button>
       <div class="mob-item__panel">
-        <a href={url('/servicios/')} class="mob-item__all">Ver todos los servicios</a>
+        <a href={url('/servicios/')} class="mob-item__all">Servicios de pantallas LED</a>
         {SERVICES.map((svc) => (
           <a href={url(`/servicios/#${svc.id}`)} class="mob-item__link">{svc.label}</a>
         ))}
@@ -239,7 +239,7 @@ const currentPath = Astro.url.pathname
         </svg>
       </button>
       <div class="mob-item__panel">
-        <a href={url('/aplicaciones/')} class="mob-item__all">Ver todas las aplicaciones</a>
+        <a href={url('/aplicaciones/')} class="mob-item__all">Aplicaciones de pantallas LED</a>
         {APPLICATIONS.map((app) => (
           <a href={url(app.href)} class="mob-item__link">{app.label}</a>
         ))}
